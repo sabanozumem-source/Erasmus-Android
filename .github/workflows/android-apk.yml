@@ -46,6 +46,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Resolve duplicate Kotlin standard libraries
+        run: |
+          cat >> "$PROJECT_DIR/app/build.gradle" <<'EOF'
+          // Prevent duplicate classes from legacy split Kotlin JDK libraries.
+          configurations.configureEach {
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+          }
+          EOF
+
       - name: Build debug APK
         run: |
           cd "$PROJECT_DIR"
